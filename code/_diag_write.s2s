@@ -1,0 +1,64 @@
+'======================================================================
+' _diag_write.s2s  --  one-shot write test, runs instantly (no data scan).
+'
+' Open the .smrx data file, then press Run. This writes test files into
+' the repo's existing output_data\GNat_C1 folder using four different
+' methods and logs every return code. PASTE the whole "--- diag ---"
+' block back to Claude; the resulting files are also read off the share.
+'======================================================================
+var dv% := View();
+
+' Existing repo output folder (already created on disk).
+var f$ := "\\\\courses.mbl.edu\\nsb\\NSB_2026\\WEF2026\\Rigs\\Garrett_KT\\FreeMoving\\freeswimming_analysis\\output_data\\GNat_C1\\";
+
+PrintLog("\n--- diag ---\n");
+PrintLog("front view kind = %d (0 = time view)\n", ViewKind(dv%));
+PrintLog("target folder = [%s]\n", f$);
+
+var v%, r%;
+
+' Method A: FileNew text view + FileSaveAs type -1 (natural)
+v% := FileNew(1, 1);
+PrintLog("A: FileNew(1,1) -> %d ; View() before set = %d", v%, View());
+View(v%);
+PrintLog(" ; after View(v%) current = %d\n", View());
+Print("method A : FileNew + FileSaveAs(-1)\n");
+r% := FileSaveAs(f$ + "A_new_savem1.txt", -1);
+PrintLog("A: FileSaveAs(-1) -> %d\n", r%);
+FileClose(0, -1);
+View(dv%);
+
+' Method B: FileNew text view + FileSaveAs type 0
+v% := FileNew(1, 1);
+View(v%);
+Print("method B : FileNew + FileSaveAs(0)\n");
+r% := FileSaveAs(f$ + "B_new_save0.txt", 0);
+PrintLog("B: FileNew -> %d ; FileSaveAs(0) -> %d\n", v%, r%);
+FileClose(0, -1);
+View(dv%);
+
+' Method C: FileOpen as text file for writing (mode 1 = create/overwrite)
+v% := FileOpen(f$ + "C_fopen_t1_m1.txt", 1, 1);
+PrintLog("C: FileOpen(.,1,1) -> %d\n", v%);
+if v% > 0 then
+    View(v%);
+    Print("method C : FileOpen(type 1, mode 1)\n");
+    FileClose(0, -1);
+endif
+View(dv%);
+
+' Method D: FileOpen external text file (type 8) for writing
+v% := FileOpen(f$ + "D_fopen_t8_m1.txt", 8, 1);
+PrintLog("D: FileOpen(.,8,1) -> %d\n", v%);
+if v% > 0 then
+    Print("method D : FileOpen(type 8, mode 1)\n");
+    FileClose(0, -1);
+endif
+View(dv%);
+
+' Directory creation check (does FilePathSet make a new subfolder here?)
+r% := FilePathSet(f$ + "dircreate_test", 1);
+PrintLog("FilePathSet(make=1) -> %d ; cwd now = [%s]\n", r%, FilePath$());
+
+View(dv%);
+PrintLog("--- diag done ---\n");

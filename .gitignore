@@ -1,0 +1,9 @@
+# Extracted data — regenerated from the .smrx by code/extract_eod_ttl.s2s
+output_data/
+
+# Raw Spike2 recordings
+*.smrx
+*.smr
+
+# OS cruft
+.DS_Store
